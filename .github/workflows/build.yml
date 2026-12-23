@@ -45,14 +45,14 @@ jobs:
           make clean
           make
           test -s eboot.bin
-          test -s IV0000-CUSA00001_00-FILEEXPLORER0000.pkg
+          test -s IV0000-CUSA00001_00-0000000000000001.pkg
           file eboot.bin
-          sha256sum IV0000-CUSA00001_00-FILEEXPLORER0000.pkg
+          sha256sum IV0000-CUSA00001_00-0000000000000001.pkg
       - uses: actions/upload-artifact@v4
         with:
-          name: PS4-File-Explorer-PKG
+          name: PS4-File-Explorer-PKG-FRESH
           path: |
-            IV0000-CUSA00001_00-FILEEXPLORER0000.pkg
+            IV0000-CUSA00001_00-0000000000000001.pkg
             eboot.bin
           if-no-files-found: error
           retention-days: 30
