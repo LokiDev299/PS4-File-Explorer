@@ -11,13 +11,13 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang-18 lld-18 libicu70 libssl3
+          sudo apt-get install -y clang-18 lld-18 libicu74 libssl3
       - name: Download OpenOrbis
         run: |
           curl -fL --retry 3 https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz -o /tmp/sdk.tar.gz
@@ -27,6 +27,13 @@ jobs:
           SDK=$(find /tmp/openorbis -type f -name link.x -printf '%h\n' | head -n 1)
           test -n "$SDK"
           echo "OO_PS4_TOOLCHAIN=$SDK" >> "$GITHUB_ENV"
+      - name: Stage package metadata
+        run: |
+          git clone --depth 1 --branch v0.5.4 https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain.git /tmp/oo-source
+          mkdir -p sce_sys/about
+          RIGHT=$(find /tmp/oo-source/samples -type f -name right.sprx -print -quit)
+          test -n "$RIGHT"
+          cp "$RIGHT" sce_sys/about/right.sprx
       - name: Build package
         run: |
           make
