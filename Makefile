@@ -1,7 +1,7 @@
 TITLE       := PS4 File Explorer
 VERSION     := 01.00
 TITLE_ID    := CUSA00001
-CONTENT_ID  := IV0000-CUSA00001_00-FILEEXPLORER0000
+CONTENT_ID  := IV0000-CUSA00001_00-0000000000000001
 LIBS        := -lc -lkernel -lSceUserService -lSceVideoOut -lSceAudioOut -lScePad -lSceSysmodule -lSDL2
 TOOLCHAIN   := $(OO_PS4_TOOLCHAIN)
 BINDIR      := $(TOOLCHAIN)/bin/linux
