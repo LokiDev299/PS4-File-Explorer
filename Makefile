@@ -14,10 +14,10 @@ all: $(CONTENT_ID).pkg
 
 $(INTDIR)/main.o: $(PROJDIR)/main.c $(PROJDIR)/font.h
 	mkdir -p $(INTDIR)
-	clang $(CFLAGS) -o $@ $<
+	clang-18 $(CFLAGS) -o $@ $<
 
 eboot.bin: $(INTDIR)/main.o
-	ld.lld $< -o $(INTDIR)/main.elf $(LDFLAGS)
+	ld.lld-18 $< -o $(INTDIR)/main.elf $(LDFLAGS)
 	$(BINDIR)/create-fself -in=$(INTDIR)/main.elf -out=$(INTDIR)/main.oelf --eboot "eboot.bin" --paid 0x3800000000000011
 
 sce_sys/icon0.png: scripts/icon.py
