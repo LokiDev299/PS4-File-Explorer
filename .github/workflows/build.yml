@@ -12,34 +12,47 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    env:
+      DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1"
     steps:
       - uses: actions/checkout@v4
-      - name: Install dependencies
+      - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang-18 lld-18 libicu74 libssl3
-      - name: Download OpenOrbis
+          sudo apt-get install -y make curl clang-18 lld-18 libicu-dev
+      - name: Install OpenSSL 1.1 compatibility library for PkgTool.Core
+        run: |
+          curl -fL --retry 3 https://security.ubuntu.com/ubuntu/pool/main/o/openssl/libssl1.1_1.1.1f-1ubuntu2.24_amd64.deb -o /tmp/libssl1.1.deb
+          sudo apt-get install -y /tmp/libssl1.1.deb
+      - name: Download and verify OpenOrbis v0.5.4
         run: |
           curl -fL --retry 3 https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz -o /tmp/sdk.tar.gz
           echo "3c7cd5bb593ca74fa1c13fd59f3938dc0fc07985167f7275063019e63abe4526  /tmp/sdk.tar.gz" | sha256sum -c -
           mkdir -p /tmp/openorbis
           tar -xzf /tmp/sdk.tar.gz -C /tmp/openorbis
-          SDK=$(find /tmp/openorbis -type f -name link.x -printf '%h\n' | head -n 1)
-          test -n "$SDK"
+          SDK="$(dirname "$(find /tmp/openorbis -type f -name link.x -print -quit)")"
+          test -n "$SDK" && test -f "$SDK/link.x"
           echo "OO_PS4_TOOLCHAIN=$SDK" >> "$GITHUB_ENV"
-      - name: Stage package metadata
+          echo "OpenOrbis SDK: $SDK"
+      - name: Stage required PS4 package metadata
         run: |
-          git clone --depth 1 --branch v0.5.4 https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain.git /tmp/oo-source
           mkdir -p sce_sys/about
-          RIGHT=$(find /tmp/oo-source/samples -type f -name right.sprx -print -quit)
+          RIGHT="$(find "$OO_PS4_TOOLCHAIN/samples" -type f -path '*/sce_sys/about/right.sprx' -print -quit)"
           test -n "$RIGHT"
           cp "$RIGHT" sce_sys/about/right.sprx
-      - name: Build package
+      - name: Build and verify package
         run: |
+          make clean
           make
-          ls -lh *.pkg
+          test -s eboot.bin
+          test -s IV0000-PFE000001_00-PS4FILEEXPLORER00.pkg
+          file eboot.bin
+          sha256sum IV0000-PFE000001_00-PS4FILEEXPLORER00.pkg
       - uses: actions/upload-artifact@v4
         with:
           name: PS4-File-Explorer-PKG
-          path: '*.pkg'
+          path: |
+            IV0000-PFE000001_00-PS4FILEEXPLORER00.pkg
+            eboot.bin
           if-no-files-found: error
+          retention-days: 30
